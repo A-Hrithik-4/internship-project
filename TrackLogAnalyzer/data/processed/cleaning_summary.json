@@ -1,0 +1,43 @@
+{
+  "rows_before": 50000,
+  "missing_values": {},
+  "duplicates_found": {
+    "full_row_duplicates": 0,
+    "(TrackID, Timestamp)_duplicates": 0
+  },
+  "invalid_timestamps_found": 0,
+  "rows_after_timestamp_fix": 50000,
+  "duplicate_rows_removed": 0,
+  "dtype_conversions": {
+    "MsgType": "category",
+    "TrackID": "integer",
+    "Range": "float",
+    "Azimuth": "float",
+    "Elevation": "float",
+    "Velocity": "float",
+    "Heading": "float",
+    "Latitude": "float",
+    "Longitude": "float",
+    "Quality": "integer",
+    "TrackStatus": "category",
+    "SNR": "float",
+    "UpdateRate": "float"
+  },
+  "rows_after": 50000,
+  "columns_after": [
+    "Timestamp",
+    "MsgType",
+    "TrackID",
+    "Range",
+    "Azimuth",
+    "Elevation",
+    "Velocity",
+    "Heading",
+    "Latitude",
+    "Longitude",
+    "Quality",
+    "TrackStatus",
+    "SNR",
+    "UpdateRate"
+  ]
+}
