@@ -1,0 +1,281 @@
+"""
+gui/components/anomaly_view.py
+
+Anomaly Detection page: integrates the EXISTING Phase 6 ml package
+(features, anomaly_detector, evaluation). Displays KPIs, the results
+table, anomaly visualizations, soft TrackStatus validation, and a
+per-track inspector - all read from data/processed/ml/ (or computed
+live via the same ml classes if the active dataset was freshly
+uploaded in this session).
+"""
+
+import logging
+
+import pandas as pd
+import plotly.express as px
+import streamlit as st
+
+from ml.features import FeatureEngineer
+from ml.anomaly_detector import AnomalyDetector
+from ml.evaluation import AnomalyEvaluator
+from gui import data_io
+
+logger = logging.getLogger(__name__)
+PLOTLY_TEMPLATE = "plotly_white"
+ANOMALY_COLOR_MAP = {"Normal": "#2ca02c", "Anomaly": "#d62728"}
+
+DEFAULT_FEATURE_COLS = [
+    "Range", "Azimuth", "Elevation", "Velocity", "Heading",
+    "Latitude", "Longitude", "Quality", "SNR", "UpdateRate",
+]
+
+
+@st.cache_data(show_spinner=False)
+def _run_anomaly_detection_live(df_json: str) -> dict:
+    """Cached: run the Phase 6 pipeline (feature engineering + Isolation
+    Forest) on a freshly uploaded/cleaned dataset. Uses the SAME classes
+    as the Phase 6 CLI - contamination/n_estimators/random_state match
+    the documented defaults for reproducibility."""
+    df = pd.read_json(df_json, orient="split")
+    if "Timestamp" in df.columns:
+        df["Timestamp"] = pd.to_datetime(df["Timestamp"])
+
+    engineer = FeatureEngineer()
+    featured_df, derived_cols = engineer.engineer_features(df)
+    feature_cols = [c for c in DEFAULT_FEATURE_COLS if c in featured_df.columns] + derived_cols
+
+    detector = AnomalyDetector(feature_cols=feature_cols, n_estimators=200, contamination=0.02, random_state=42)
+    clean_features, n_dropped = detector.preprocess(featured_df)
+    detector.fit(clean_features)
+
+    context_cols = [c for c in ("Timestamp", "TrackID", "TrackStatus") if c in featured_df.columns]
+    import numpy as np
+    valid_mask = featured_df[feature_cols].replace([np.inf, -np.inf], pd.NA).notna().all(axis=1)
+    context_df = featured_df.loc[valid_mask, context_cols].reset_index(drop=True)
+
+    predictions = detector.predict(clean_features)
+    results_df = pd.concat([context_df, predictions], axis=1)
+
+    evaluator = AnomalyEvaluator()
+    summary = evaluator.build_full_report(results_df)
+
+    return {
+        "results": results_df.to_json(orient="split", date_format="iso"),
+        "summary": summary,
+    }
+
+
+def _get_active_results():
+    """Returns (results_df, summary_dict, source_label) using whichever
+    is currently active: a freshly analyzed upload, or the existing
+    Phase 6 output on disk."""
+    df = st.session_state.get("active_df")
+
+    if df is not None:
+        cache_key = df.to_json(orient="split", date_format="iso")
+        if st.button("Run Anomaly Detection on this dataset", type="primary"):
+            with st.spinner("Engineering features and training Isolation Forest..."):
+                output = _run_anomaly_detection_live(cache_key)
+                st.session_state["active_ml_results"] = output["results"]
+                st.session_state["active_ml_summary"] = output["summary"]
+
+        if "active_ml_results" in st.session_state:
+            results_df = pd.read_json(st.session_state["active_ml_results"], orient="split")
+            if "Timestamp" in results_df.columns:
+                results_df["Timestamp"] = pd.to_datetime(results_df["Timestamp"])
+            return results_df, st.session_state["active_ml_summary"], st.session_state.get("active_source")
+        else:
+            st.info("Click the button above to run anomaly detection on the currently active (uploaded) dataset.")
+            return None, None, None
+
+    if not data_io.ml_results_available():
+        st.warning(
+            "No anomaly detection results are available yet. Upload and analyze a dataset "
+            "on the Dataset page, or run Phase 6 from the terminal:\n\n"
+            "`python -m ml.anomaly_detector data/processed/track_log_cleaned.csv data/processed/ml`"
+        )
+        return None, None, None
+
+    return data_io.load_ml_results(), data_io.load_ml_summary(), "Existing processed dataset (Phase 6 output)"
+
+
+def _render_overview(summary: dict, source: str) -> None:
+    st.info(f"Showing anomaly results for: **{source}**")
+
+    col1, col2, col3, col4 = st.columns(4)
+    col1.metric("ML-ready Records", f"{summary['total_records']:,}")
+    col2.metric("Normal Records", f"{summary['normal_records']:,}")
+    col3.metric("Potential Anomalies", f"{summary['anomalous_records']:,}")
+    col4.metric("Anomaly Percentage", f"{summary['anomaly_percentage']:.2f}%")
+
+    st.write(
+        f"**{summary['anomalous_records']:,} observations** were flagged as potential "
+        f"anomalies by the Isolation Forest model out of {summary['total_records']:,} "
+        f"ML-ready records ({summary['anomaly_percentage']:.2f}%)."
+    )
+    st.warning(
+        "⚠️ An anomaly indicates unusual behaviour according to the trained model. "
+        "It does **not** automatically indicate a confirmed system fault."
+    )
+
+    with st.expander("Anomaly Detection Configuration (technical details)"):
+        config = data_io.load_model_config()
+        if config:
+            st.json(config)
+        else:
+            st.write("Algorithm: Isolation Forest (unsupervised). Configuration details unavailable for live-run results in this view.")
+        st.caption(
+            "'Contamination' is the model's assumed proportion of anomalies in the data. "
+            "This dataset has no verified ground-truth anomaly rate, so this value is a "
+            "documented modelling assumption, not derived from TrackStatus."
+        )
+
+
+def _render_results_table(results_df: pd.DataFrame) -> None:
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        label_filter = st.multiselect("Filter by Anomaly Label", ["Normal", "Anomaly"], default=["Anomaly"])
+    with col2:
+        track_filter = st.multiselect(
+            "Filter by TrackID",
+            sorted(results_df["TrackID"].unique().tolist()) if "TrackID" in results_df.columns else [],
+            default=[],
+        )
+    with col3:
+        status_filter = st.multiselect(
+            "Filter by TrackStatus",
+            sorted(results_df["TrackStatus"].dropna().unique().tolist()) if "TrackStatus" in results_df.columns else [],
+            default=[],
+        )
+
+    filtered = results_df.copy()
+    if label_filter:
+        filtered = filtered[filtered["anomaly_label"].isin(label_filter)]
+    if track_filter:
+        filtered = filtered[filtered["TrackID"].isin(track_filter)]
+    if status_filter:
+        filtered = filtered[filtered["TrackStatus"].isin(status_filter)]
+
+    st.caption(f"Showing {len(filtered):,} of {len(results_df):,} records. Click column headers to sort.")
+    display_cols = [c for c in (
+        "Timestamp", "TrackID", "TrackStatus", "anomaly_label", "anomaly_score", "raw_prediction",
+        "RangeRate", "HeadingRate", "VelocityChange", "UpdateRateIrregularity", "PositionChange",
+    ) if c in filtered.columns]
+    st.dataframe(filtered[display_cols].head(2000), width='stretch', hide_index=True)
+    if len(filtered) > 2000:
+        st.caption("Showing first 2,000 matching rows for performance. Narrow the filters above to see more specific results.")
+
+    csv_bytes = filtered[display_cols].to_csv(index=False).encode("utf-8")
+    st.download_button("Download Filtered Results (CSV)", data=csv_bytes, file_name="anomaly_results_filtered.csv", mime="text/csv")
+
+
+def _render_ml_visualizations() -> None:
+    paths = data_io.list_ml_visualization_images()
+    if not paths:
+        st.warning("No anomaly visualizations found on disk for the existing processed dataset.")
+        return
+    cols = st.columns(2)
+    for i, path in enumerate(paths):
+        with cols[i % 2]:
+            title = path.stem.replace("_", " ").title()
+            st.image(str(path), caption=title, width='stretch')
+    st.caption(
+        "Note: the feature-deviation chart is a descriptive comparison of group means, "
+        "not a native Isolation Forest feature-importance score - Isolation Forest does "
+        "not provide conventional feature importance the way a supervised model does."
+    )
+
+
+def _render_soft_validation(results_df: pd.DataFrame) -> None:
+    st.write(
+        "TrackStatus was **not** used to train the model and is **not** treated as "
+        "ground truth. The tables below show whether model-flagged anomalies correlate "
+        "with COASTING/LOST tracker states, as a directional reference only."
+    )
+
+    if "TrackStatus" in results_df.columns:
+        by_status = results_df.groupby(["TrackStatus", "anomaly_label"], observed=True).size().reset_index(name="count")
+        fig = px.bar(
+            by_status, x="TrackStatus", y="count", color="anomaly_label", barmode="group",
+            template=PLOTLY_TEMPLATE, title="Potential Anomalies by TrackStatus",
+            color_discrete_map=ANOMALY_COLOR_MAP,
+        )
+        st.plotly_chart(fig, width='stretch')
+
+    by_track = data_io.load_anomaly_by_track()
+    if by_track is not None:
+        st.subheader("Potential Anomalies by Track")
+        st.caption("Records flagged by the anomaly detection model - not confirmed faults.")
+        st.dataframe(by_track.sort_values("anomalous_records", ascending=False), width='stretch', hide_index=True)
+
+
+def _render_track_inspector(results_df: pd.DataFrame, base_df: pd.DataFrame) -> None:
+    if "TrackID" not in base_df.columns:
+        st.warning("TrackID column not available.")
+        return
+
+    track_id = st.selectbox("Select Track", sorted(base_df["TrackID"].unique().tolist()))
+    track_data = base_df[base_df["TrackID"] == track_id].sort_values("Timestamp")
+    track_results = results_df[results_df["TrackID"] == track_id] if results_df is not None else pd.DataFrame()
+
+    col1, col2, col3, col4 = st.columns(4)
+    col1.metric("Records", len(track_data))
+    col2.metric("Mean Quality", f"{track_data['Quality'].mean():.1f}" if "Quality" in track_data.columns else "N/A")
+    col3.metric("Mean SNR", f"{track_data['SNR'].mean():.1f}" if "SNR" in track_data.columns else "N/A")
+    n_anomalies = int((track_results["anomaly_label"] == "Anomaly").sum()) if not track_results.empty else 0
+    col4.metric("Anomalies Detected", n_anomalies)
+
+    if "TrackStatus" in track_data.columns:
+        st.write(f"**TrackStatus values for this track:** {', '.join(sorted(track_data['TrackStatus'].unique()))}")
+
+    if "Latitude" in track_data.columns and "Longitude" in track_data.columns:
+        fig = px.line(track_data, x="Longitude", y="Latitude", template=PLOTLY_TEMPLATE, title=f"Track {track_id} Trajectory")
+        if not track_results.empty:
+            anomalies = track_results[track_results["anomaly_label"] == "Anomaly"]
+            anomaly_points = track_data[track_data["Timestamp"].isin(anomalies["Timestamp"])] if "Timestamp" in track_data.columns else pd.DataFrame()
+            if not anomaly_points.empty:
+                fig.add_scatter(
+                    x=anomaly_points["Longitude"], y=anomaly_points["Latitude"], mode="markers",
+                    marker=dict(color="#d62728", size=8, symbol="x"), name="Anomaly",
+                )
+        st.plotly_chart(fig, width='stretch')
+
+    for metric in ("Velocity", "Range", "Quality", "SNR"):
+        if metric in track_data.columns:
+            fig = px.line(track_data, x="Timestamp", y=metric, template=PLOTLY_TEMPLATE, title=f"{metric} - Track {track_id}")
+            st.plotly_chart(fig, width='stretch')
+
+
+def render() -> None:
+    st.header("Anomaly Detection")
+
+    results_df, summary, source = _get_active_results()
+    if results_df is None:
+        return
+
+    tab_overview, tab_table, tab_viz, tab_soft, tab_track = st.tabs(
+        ["Overview", "Results Table", "Visualizations", "Soft Validation", "Track Inspector"]
+    )
+
+    with tab_overview:
+        _render_overview(summary, source)
+
+    with tab_table:
+        _render_results_table(results_df)
+
+    with tab_viz:
+        if st.session_state.get("active_df") is not None:
+            st.info("Live visualizations for uploaded data are shown in the other tabs (table, soft validation). Static PNG gallery below reflects the existing processed dataset.")
+        _render_ml_visualizations()
+
+    with tab_soft:
+        _render_soft_validation(results_df)
+
+    with tab_track:
+        base_df = st.session_state.get("active_df")
+        if base_df is None:
+            base_df = data_io.load_cleaned_dataset()
+        if base_df is not None:
+            _render_track_inspector(results_df, base_df)
+        else:
+            st.warning("No dataset available for track inspection.")
