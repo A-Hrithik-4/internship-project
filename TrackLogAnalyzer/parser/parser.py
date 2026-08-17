@@ -37,8 +37,15 @@ class LogParseError(Exception):
     """Raised when a log line cannot be parsed and strict mode is enabled."""
 
 
+DEFAULT_COLUMNS = [
+    "Timestamp", "MsgType", "TrackID", "Range", "Azimuth", "Elevation",
+    "Velocity", "Heading", "Latitude", "Longitude", "Quality",
+    "TrackStatus", "SNR", "UpdateRate"
+]
+
+
 class TrackLogParser:
-    """Parses key=value style track/sensor logs into a pandas DataFrame.
+    """Parses key=value style or comma-separated track/sensor logs into a pandas DataFrame.
 
     Usage:
         parser = TrackLogParser()
@@ -46,17 +53,12 @@ class TrackLogParser:
     """
 
     # Structural pattern: a bracketed timestamp, then a message-type token,
-    # then a free-form tail of key=value pairs. This regex describes the
-    # *shape* of a log line, not any particular field within it.
+    # then a free-form tail of key=value pairs.
     LINE_PATTERN = re.compile(
         r"^\[(?P<timestamp>[^\]]+)\]\s+(?P<msg_type>\S+)\s+(?P<rest>.*)$"
     )
 
-    # Generic key=value extractor. Matches ANY alphanumeric key followed by
-    # '=' and a non-whitespace value - it does not know or care what keys
-    # exist, so it works unchanged if the log format grows new fields
-    # (e.g. a future "Bearing=..." or "ThreatLevel=..." field just shows up
-    # as a new column automatically).
+    # Generic key=value extractor.
     KV_PATTERN = re.compile(r"(?P<key>\w+)=(?P<value>\S+)")
 
     def __init__(
@@ -66,15 +68,6 @@ class TrackLogParser:
         strict: bool = False,
         encoding: str = "utf-8",
     ) -> None:
-        """
-        Args:
-            timestamp_col: column name to store the parsed timestamp under.
-            msg_type_col: column name to store the parsed message type under.
-            strict: if True, raise LogParseError on the first malformed
-                line. If False (default), log a warning, record the line
-                number, and continue parsing the rest of the file.
-            encoding: text encoding used to open the log file.
-        """
         self.timestamp_col = timestamp_col
         self.msg_type_col = msg_type_col
         self.strict = strict
@@ -82,65 +75,114 @@ class TrackLogParser:
         self._malformed_lines: List[int] = []
 
     def parse_line(self, line: str) -> Optional[Dict[str, str]]:
-        """Parse a single raw log line into a flat dict of column -> value.
-
-        Values are returned as raw strings; type conversion (to float,
-        int, datetime, etc.) is intentionally left to the cleaning module,
-        since deciding *how* to convert each field is a cleaning decision,
-        not a parsing one.
+        """Parse a single raw log line (Key=Value or CSV format) into a flat dict.
 
         Returns:
-            A dict of {column_name: raw_string_value}, or None if the line
-            is blank or does not match the expected structural pattern.
+            A dict of {column_name: raw_string_value}, or None if blank/unparseable.
         """
         line = line.strip()
         if not line:
             return None
 
+        # 1. Try Key=Value pattern: [2026-07-01 ...] TRACK_DATA Key=Value ...
         match = self.LINE_PATTERN.match(line)
-        if not match:
-            return None
+        if match:
+            record: Dict[str, str] = {
+                self.timestamp_col: match.group("timestamp"),
+                self.msg_type_col: match.group("msg_type"),
+            }
+            for kv_match in self.KV_PATTERN.finditer(match.group("rest")):
+                record[kv_match.group("key")] = kv_match.group("value")
+            return record
 
-        record: Dict[str, str] = {
-            self.timestamp_col: match.group("timestamp"),
-            self.msg_type_col: match.group("msg_type"),
-        }
+        # 2. Try Comma-Separated (CSV) format
+        if "," in line:
+            parts = [p.strip() for p in line.split(",")]
+            if parts[0].lower() == "timestamp":
+                return None  # Header row
+            if len(parts) == len(DEFAULT_COLUMNS):
+                return dict(zip(DEFAULT_COLUMNS, parts))
+            if len(parts) >= 2:
+                cols = DEFAULT_COLUMNS[:len(parts)]
+                return dict(zip(cols, parts))
 
-        for kv_match in self.KV_PATTERN.finditer(match.group("rest")):
-            record[kv_match.group("key")] = kv_match.group("value")
-
-        return record
+        return None
 
     def parse_file(self, filepath: Union[str, Path]) -> pd.DataFrame:
-        """Parse an entire log file into a pandas DataFrame.
-
-        Every distinct key seen anywhere in the file becomes a column in
-        the returned DataFrame. If a particular line didn't include some
-        key that other lines had, that cell is left as NaN - this is
-        expected, and is handled by the cleaning module downstream, not here.
-
-        Args:
-            filepath: path to the raw log file.
-
-        Returns:
-            A pandas DataFrame with one row per successfully parsed line.
-
-        Raises:
-            FileNotFoundError: if filepath does not exist.
-            LogParseError: if strict=True and a line fails to parse.
+        """Parse an entire log file into a pandas DataFrame. Supports both
+        Key=Value textual logs and comma-separated CSV logs (with or without header).
         """
         filepath = Path(filepath)
         if not filepath.exists():
             raise FileNotFoundError(f"Log file not found: {filepath}")
 
-        records: List[Dict[str, str]] = []
         self._malformed_lines = []
 
-        with open(filepath, "r", encoding=self.encoding) as f:
+        # Handle PDF files
+        if filepath.suffix.lower() == ".pdf":
+            return self._parse_pdf_file(filepath)
+
+        # Peek at the first non-empty line to detect format
+        first_line = ""
+        with open(filepath, "r", encoding=self.encoding, errors="replace") as f:
+            for raw_line in f:
+                if raw_line.strip():
+                    first_line = raw_line.strip()
+                    break
+
+        # If file is comma-delimited CSV format
+        if "," in first_line:
+            try:
+                parts = [p.strip() for p in first_line.split(",")]
+                has_header = any(
+                    p.lower() in ("timestamp", "trackid", "msgtype", "range") for p in parts
+                )
+                if has_header:
+                    df = pd.read_csv(filepath, encoding=self.encoding)
+                elif len(parts) == len(DEFAULT_COLUMNS):
+                    df = pd.read_csv(filepath, names=DEFAULT_COLUMNS, encoding=self.encoding)
+                else:
+                    df = pd.read_csv(filepath, encoding=self.encoding)
+
+                df.columns = [str(c).strip() for c in df.columns]
+                logger.info(f"Parsed {len(df)} record(s) with {len(df.columns)} column(s) from CSV '{filepath.name}'.")
+                return df
+            except Exception as exc:
+                logger.warning(f"CSV fast-path failed, falling back to line parser: {exc}")
+
+    def _parse_pdf_file(self, filepath: Path) -> pd.DataFrame:
+        """Extract text content from a PDF file and parse log records."""
+        lines: List[str] = []
+        try:
+            with open(filepath, "rb") as f:
+                raw_bytes = f.read()
+                text_content = raw_bytes.decode("latin1", errors="ignore")
+                # Extract text within parentheses (standard PDF string objects)
+                pdf_strings = re.findall(r"\(([^)]+)\)", text_content)
+                if pdf_strings:
+                    lines = "\n".join(pdf_strings).splitlines()
+                else:
+                    lines = text_content.splitlines()
+        except Exception as exc:
+            logger.warning(f"PDF extraction error: {exc}")
+
+        records: List[Dict[str, str]] = []
+        for line in lines:
+            parsed = self.parse_line(line)
+            if parsed is not None:
+                records.append(parsed)
+
+        df = pd.DataFrame(records)
+        logger.info(f"Parsed {len(df)} record(s) from PDF file '{filepath.name}'.")
+        return df
+
+        # Line-by-line parsing fallback
+        records: List[Dict[str, str]] = []
+        with open(filepath, "r", encoding=self.encoding, errors="replace") as f:
             for line_no, raw_line in enumerate(f, start=1):
                 parsed = self.parse_line(raw_line)
                 if parsed is None:
-                    if raw_line.strip():  # genuinely blank lines are not errors
+                    if raw_line.strip() and not raw_line.strip().lower().startswith("timestamp,"):
                         self._malformed_lines.append(line_no)
                         msg = (
                             f"Could not parse line {line_no}: "

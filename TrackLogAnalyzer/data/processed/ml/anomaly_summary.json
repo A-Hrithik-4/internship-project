@@ -1,0 +1,68 @@
+{
+  "total_records": 49950,
+  "normal_records": 48951,
+  "anomalous_records": 999,
+  "anomaly_percentage": 2.0,
+  "average_anomaly_score": -0.469765,
+  "min_anomaly_score": -0.664732,
+  "max_anomaly_score": -0.39822,
+  "score_interpretation": "anomaly_score comes from IsolationForest.score_samples(): HIGHER = more normal, MORE NEGATIVE = more anomalous.",
+  "top_5_tracks_by_anomaly_count": [
+    {
+      "TrackID": 1028,
+      "total_records": 999,
+      "anomalous_records": 362,
+      "avg_anomaly_score": -0.5278645668955995,
+      "anomaly_rate_pct": 36.24
+    },
+    {
+      "TrackID": 1048,
+      "total_records": 999,
+      "anomalous_records": 97,
+      "avg_anomaly_score": -0.4801741157587621,
+      "anomaly_rate_pct": 9.71
+    },
+    {
+      "TrackID": 1002,
+      "total_records": 999,
+      "anomalous_records": 93,
+      "avg_anomaly_score": -0.506223775895363,
+      "anomaly_rate_pct": 9.31
+    },
+    {
+      "TrackID": 1022,
+      "total_records": 999,
+      "anomalous_records": 74,
+      "avg_anomaly_score": -0.5132366049601935,
+      "anomaly_rate_pct": 7.41
+    },
+    {
+      "TrackID": 1007,
+      "total_records": 999,
+      "anomalous_records": 65,
+      "avg_anomaly_score": -0.4810215060682486,
+      "anomaly_rate_pct": 6.51
+    }
+  ],
+  "anomalies_by_trackstatus": [
+    {
+      "TrackStatus": "COASTING",
+      "Anomaly": 0,
+      "Normal": 35,
+      "anomaly_rate_pct": 0.0
+    },
+    {
+      "TrackStatus": "CONFIRMED",
+      "Anomaly": 999,
+      "Normal": 48901,
+      "anomaly_rate_pct": 2.0
+    },
+    {
+      "TrackStatus": "LOST",
+      "Anomaly": 0,
+      "Normal": 15,
+      "anomaly_rate_pct": 0.0
+    }
+  ],
+  "soft_validation_note": "TrackStatus was NOT used as a model input and is NOT treated as ground truth. The table above shows whether model-flagged anomalies correlate with COASTING/LOST tracker states, as a directional sanity check only - not a supervised accuracy metric. With only 50 non-CONFIRMED records in the whole dataset, conclusions here should be read as suggestive, not definitive."
+}

@@ -94,11 +94,14 @@ class ChartGenerator:
     def plot_metric_vs_time(self, df: pd.DataFrame, metric_col: str) -> go.Figure:
         """Reusable line chart: any numeric metric over time, one line
         per track. Used for Quality, Velocity, SNR, and UpdateRate."""
+        df_sorted = df.sort_values([self.id_col, self.timestamp_col]).copy()
+        df_sorted[self.id_col] = df_sorted[self.id_col].astype(str)
         fig = px.line(
-            df.sort_values(self.timestamp_col),
+            df_sorted,
             x=self.timestamp_col,
             y=metric_col,
-            color=df[self.id_col].astype(str),
+            color=self.id_col,
+            line_group=self.id_col,
             template=PLOTLY_TEMPLATE,
             title=f"{metric_col} vs Time (per Track)",
         )
@@ -109,6 +112,8 @@ class ChartGenerator:
             xaxis=dict(showgrid=True),
             yaxis=dict(showgrid=True),
         )
+        if df_sorted[self.id_col].nunique() > 10:
+            fig.update_layout(showlegend=False)
         self._save_plotly(fig, f"{metric_col.lower()}_vs_time.png")
         return fig
 
@@ -141,8 +146,9 @@ class ChartGenerator:
         """Event timeline: which track had which status at which time.
         Only tracks that ever leave CONFIRMED are visually distinct, but
         all tracks are shown on the y-axis for context."""
+        df_sorted = df.sort_values(self.timestamp_col).copy()
         fig = px.scatter(
-            df.sort_values(self.timestamp_col),
+            df_sorted,
             x=self.timestamp_col,
             y=self.id_col,
             color=self.status_col,
@@ -163,11 +169,14 @@ class ChartGenerator:
 
     def plot_track_trajectory(self, df: pd.DataFrame) -> go.Figure:
         """Latitude vs Longitude trajectory, one line per track."""
+        df_sorted = df.sort_values([self.id_col, self.timestamp_col]).copy()
+        df_sorted[self.id_col] = df_sorted[self.id_col].astype(str)
         fig = px.line(
-            df.sort_values(self.timestamp_col),
+            df_sorted,
             x="Longitude",
             y="Latitude",
-            color=df[self.id_col].astype(str),
+            color=self.id_col,
+            line_group=self.id_col,
             template=PLOTLY_TEMPLATE,
             title="Track Trajectory (Latitude vs Longitude)",
         )
@@ -178,6 +187,8 @@ class ChartGenerator:
             xaxis=dict(showgrid=True),
             yaxis=dict(showgrid=True),
         )
+        if df_sorted[self.id_col].nunique() > 10:
+            fig.update_layout(showlegend=False)
         self._save_plotly(fig, "track_trajectory.png")
         return fig
 

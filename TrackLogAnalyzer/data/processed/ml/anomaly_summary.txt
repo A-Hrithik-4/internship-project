@@ -1,0 +1,22 @@
+TRACK LOG - ANOMALY DETECTION SUMMARY
+==========================================
+Total records       : 49950
+Normal records      : 48951
+Anomalous records   : 999
+Anomaly percentage  : 2.0%
+Average anomaly score: -0.469765
+Min / Max score     : -0.664732 / -0.39822
+
+Top tracks by anomaly count:
+  - Track 1028: 362 anomalous / 999 total (36.24%) - records flagged by the anomaly detection model, not confirmed faults.
+  - Track 1048: 97 anomalous / 999 total (9.71%) - records flagged by the anomaly detection model, not confirmed faults.
+  - Track 1002: 93 anomalous / 999 total (9.31%) - records flagged by the anomaly detection model, not confirmed faults.
+  - Track 1022: 74 anomalous / 999 total (7.41%) - records flagged by the anomaly detection model, not confirmed faults.
+  - Track 1007: 65 anomalous / 999 total (6.51%) - records flagged by the anomaly detection model, not confirmed faults.
+
+Anomalies by TrackStatus (soft validation only):
+  - {'TrackStatus': 'COASTING', 'Anomaly': 0, 'Normal': 35, 'anomaly_rate_pct': 0.0}
+  - {'TrackStatus': 'CONFIRMED', 'Anomaly': 999, 'Normal': 48901, 'anomaly_rate_pct': 2.0}
+  - {'TrackStatus': 'LOST', 'Anomaly': 0, 'Normal': 15, 'anomaly_rate_pct': 0.0}
+
+TrackStatus was NOT used as a model input and is NOT treated as ground truth. The table above shows whether model-flagged anomalies correlate with COASTING/LOST tracker states, as a directional sanity check only - not a supervised accuracy metric. With only 50 non-CONFIRMED records in the whole dataset, conclusions here should be read as suggestive, not definitive.

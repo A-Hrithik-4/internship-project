@@ -1,0 +1,28 @@
+{
+  "algorithm": "IsolationForest",
+  "n_estimators": 200,
+  "contamination": 0.02,
+  "random_state": 42,
+  "max_samples": "auto",
+  "feature_names": [
+    "Range",
+    "Azimuth",
+    "Elevation",
+    "Velocity",
+    "Heading",
+    "Latitude",
+    "Longitude",
+    "Quality",
+    "SNR",
+    "UpdateRate",
+    "RangeRate",
+    "HeadingRate",
+    "VelocityChange",
+    "UpdateRateIrregularity",
+    "PositionChange"
+  ],
+  "training_dataset": "TrackLogAnalyzer/data/processed/track_log_cleaned.csv",
+  "n_training_records": 49950,
+  "n_dropped_records_before_training": 50,
+  "executed_at": "2026-08-17T23:03:25"
+}
