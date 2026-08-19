@@ -56,9 +56,9 @@ def _inject_glassmorphism_css() -> None:
             color: #0f172a !important;
         }
 
-        /* App Background: Fresh Ice-Mint Ambient Slate */
+        /* App Background: Warm Champagne Sand Ambient Canvas (Luxurious, Non-Basic Light Theme, Zero Glare) */
         .stApp {
-            background: linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 50%, #f8fafc 100%) !important;
+            background: linear-gradient(135deg, #fdfbf7 0%, #f4efe6 50%, #e8decb 100%) !important;
             background-attachment: fixed !important;
         }
 
@@ -75,11 +75,11 @@ def _inject_glassmorphism_css() -> None:
             background: transparent !important;
         }
 
-        /* Faint Caption Override -> High Contrast Dark Slate */
+        /* Faint Caption Override -> High Contrast Warm Dark Bronze */
         div[data-testid="stCaptionContainer"],
         .stCaption,
         caption {
-            color: #334155 !important;
+            color: #44403c !important;
             font-size: 0.88rem !important;
             font-weight: 600 !important;
         }
@@ -87,11 +87,11 @@ def _inject_glassmorphism_css() -> None:
         /* Floating Glass Sidebar */
         section[data-testid="stSidebar"] {
             display: block !important;
-            background: rgba(255, 255, 255, 0.85) !important;
-            backdrop-filter: blur(28px) saturate(210%) !important;
-            -webkit-backdrop-filter: blur(28px) saturate(210%) !important;
-            border-right: 1px solid rgba(209, 250, 229, 0.8) !important;
-            box-shadow: 6px 0 32px rgba(5, 150, 105, 0.05) !important;
+            background: rgba(251, 248, 243, 0.88) !important;
+            backdrop-filter: blur(28px) saturate(200%) !important;
+            -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
+            border-right: 1px solid rgba(217, 203, 185, 0.8) !important;
+            box-shadow: 6px 0 32px rgba(40, 25, 20, 0.04) !important;
             padding-top: 14px !important;
         }
 
@@ -99,14 +99,14 @@ def _inject_glassmorphism_css() -> None:
             background: transparent !important;
         }
 
-        /* Deep Navy & Emerald Sidebar Branding Banner */
+        /* Light Warm Golden-Cream Sidebar Branding Banner */
         .sidebar-brand-card {
-            background: linear-gradient(135deg, #064e3b 0%, #0f172a 50%, #047857 100%);
+            background: linear-gradient(135deg, #ffffff 0%, #fef3c7 50%, #fde68a 100%);
             border-radius: 20px;
             padding: 22px 24px;
             margin-bottom: 20px;
-            box-shadow: 0 12px 32px rgba(4, 120, 87, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 24px rgba(180, 83, 9, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.4);
             position: relative;
             overflow: hidden;
         }
@@ -118,15 +118,15 @@ def _inject_glassmorphism_css() -> None:
             right: -40%;
             width: 110px;
             height: 110px;
-            background: radial-gradient(circle, rgba(52, 211, 153, 0.35) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(217, 119, 6, 0.25) 0%, transparent 70%);
             pointer-events: none;
         }
 
         .brand-badge {
             font-size: 0.65rem;
             font-weight: 800;
-            letter-spacing: 0.16em;
-            color: #34d399;
+            letter-spacing: 0.18em;
+            color: #b45309;
             text-transform: uppercase;
             margin-bottom: 4px;
         }
@@ -135,14 +135,14 @@ def _inject_glassmorphism_css() -> None:
             font-size: 1.85rem;
             font-weight: 800;
             letter-spacing: -0.03em;
-            color: #ffffff;
+            color: #78350f;
             line-height: 1.1;
         }
 
         .brand-subtitle {
             font-size: 0.78rem;
-            color: #a7f3d0;
-            font-weight: 500;
+            color: #92400e;
+            font-weight: 600;
             margin-top: 4px;
         }
 
@@ -161,7 +161,7 @@ def _inject_glassmorphism_css() -> None:
             background: rgba(255, 255, 255, 0.75) !important;
             backdrop-filter: blur(14px) !important;
             -webkit-backdrop-filter: blur(14px) !important;
-            border: 1px solid rgba(226, 232, 240, 0.9) !important;
+            border: 1px solid rgba(226, 214, 198, 0.9) !important;
             border-radius: 16px !important;
             cursor: pointer !important;
             transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
@@ -170,18 +170,18 @@ def _inject_glassmorphism_css() -> None:
 
         div[data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] > label:hover {
             background: #ffffff !important;
-            border-color: #059669 !important;
+            border-color: #d97706 !important;
             transform: translateX(6px) !important;
-            box-shadow: 0 8px 24px rgba(5, 150, 105, 0.15) !important;
+            box-shadow: 0 8px 24px rgba(217, 119, 6, 0.15) !important;
         }
 
-        /* Active Nav Item - Deep Emerald Pill */
+        /* Active Nav Item - Terracotta Bronze Amber Pill */
         div[data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] > label:has(input:checked),
         div[data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] [aria-checked="true"] {
-            background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+            background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important;
             border: 1px solid rgba(255, 255, 255, 0.3) !important;
-            border-left: 6px solid #34d399 !important;
-            box-shadow: 0 10px 28px rgba(5, 150, 105, 0.35) !important;
+            border-left: 6px solid #f59e0b !important;
+            box-shadow: 0 10px 28px rgba(180, 83, 9, 0.3) !important;
         }
 
         div[data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] > label:has(input:checked) p,
@@ -193,7 +193,7 @@ def _inject_glassmorphism_css() -> None:
         div[data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] > label p {
             font-size: 0.95rem !important;
             font-weight: 600 !important;
-            color: #334155 !important;
+            color: #44403c !important;
             margin: 0 !important;
         }
 
@@ -202,7 +202,7 @@ def _inject_glassmorphism_css() -> None:
             background: rgba(255, 255, 255, 0.85);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
-            border: 1px solid rgba(209, 250, 229, 0.9);
+            border: 1px solid rgba(226, 214, 198, 0.9);
             border-radius: 16px;
             padding: 16px 18px;
             margin-top: 24px;
@@ -212,7 +212,7 @@ def _inject_glassmorphism_css() -> None:
         .status-indicator {
             font-size: 0.8rem;
             font-weight: 700;
-            color: #047857;
+            color: #b45309;
             display: flex;
             align-items: center;
             gap: 8px;
@@ -221,15 +221,15 @@ def _inject_glassmorphism_css() -> None:
         .status-dot {
             width: 9px;
             height: 9px;
-            background-color: #10b981;
+            background-color: #d97706;
             border-radius: 50%;
             display: inline-block;
-            box-shadow: 0 0 12px #10b981;
+            box-shadow: 0 0 12px #d97706;
         }
 
         .footer-meta {
             font-size: 0.73rem;
-            color: #475569;
+            color: #57534e;
             margin-top: 4px;
             font-weight: 500;
         }
@@ -239,24 +239,24 @@ def _inject_glassmorphism_css() -> None:
             background: rgba(255, 255, 255, 0.9) !important;
             backdrop-filter: blur(20px) !important;
             -webkit-backdrop-filter: blur(20px) !important;
-            border: 1px solid rgba(226, 232, 240, 0.95) !important;
-            border-top: 4px solid #059669 !important;
+            border: 1px solid rgba(226, 214, 198, 0.95) !important;
+            border-top: 4px solid #d97706 !important;
             border-radius: 20px !important;
             padding: 20px 24px !important;
-            box-shadow: 0 12px 32px 0 rgba(15, 23, 42, 0.04) !important;
+            box-shadow: 0 12px 32px 0 rgba(40, 25, 20, 0.04) !important;
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
         }
 
         div[data-testid="stMetric"]:hover {
             transform: translateY(-5px) !important;
-            box-shadow: 0 16px 44px 0 rgba(5, 150, 105, 0.16) !important;
+            box-shadow: 0 16px 44px 0 rgba(180, 83, 9, 0.14) !important;
             background: #ffffff !important;
         }
 
         div[data-testid="stMetricLabel"] {
             font-size: 0.82rem !important;
             font-weight: 700 !important;
-            color: #475569 !important;
+            color: #78350f !important;
             text-transform: uppercase !important;
             letter-spacing: 0.06em !important;
         }
@@ -264,7 +264,7 @@ def _inject_glassmorphism_css() -> None:
         div[data-testid="stMetricValue"] {
             font-size: 1.95rem !important;
             font-weight: 800 !important;
-            color: #0f172a !important;
+            color: #1c1917 !important;
         }
 
         /* Multi-colored Stage Pills */
@@ -275,16 +275,19 @@ def _inject_glassmorphism_css() -> None:
             text-align: center !important;
             min-height: 84px !important;
             height: 84px !important;
-            padding: 10px 14px !important;
+            padding: 8px 6px !important;
             backdrop-filter: blur(14px) !important;
             border-radius: 18px !important;
             font-weight: 700 !important;
-            font-size: 0.88rem !important;
-            line-height: 1.25 !important;
+            font-size: 0.78rem !important;
+            line-height: 1.2 !important;
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04) !important;
             transition: all 0.25s ease !important;
             box-sizing: border-box !important;
-            word-break: break-word !important;
+            word-break: normal !important;
+            overflow-wrap: break-word !important;
+            hyphens: none !important;
+            white-space: normal !important;
             margin: 0 !important;
         }
 
@@ -298,9 +301,9 @@ def _inject_glassmorphism_css() -> None:
         .stButton > button {
             background: rgba(255, 255, 255, 0.9) !important;
             backdrop-filter: blur(12px) !important;
-            border: 1px solid #cbd5e1 !important;
+            border: 1px solid #d6c7b2 !important;
             border-radius: 14px !important;
-            color: #1e293b !important;
+            color: #292524 !important;
             font-weight: 600 !important;
             padding: 11px 24px !important;
             box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04) !important;
@@ -310,24 +313,24 @@ def _inject_glassmorphism_css() -> None:
         .stButton > button:hover {
             background: #ffffff !important;
             transform: translateY(-2px) !important;
-            box-shadow: 0 8px 24px rgba(5, 150, 105, 0.18) !important;
-            border-color: #059669 !important;
-            color: #059669 !important;
+            box-shadow: 0 8px 24px rgba(217, 119, 6, 0.18) !important;
+            border-color: #d97706 !important;
+            color: #d97706 !important;
         }
 
         .stButton > button[kind="primary"] {
-            background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+            background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important;
             color: #ffffff !important;
             border: none !important;
             border-radius: 14px !important;
             font-weight: 700 !important;
             padding: 12px 26px !important;
-            box-shadow: 0 8px 24px rgba(5, 150, 105, 0.35) !important;
+            box-shadow: 0 8px 24px rgba(180, 83, 9, 0.3) !important;
         }
 
         .stButton > button[kind="primary"]:hover {
-            background: linear-gradient(135deg, #10b981 0%, #047857 100%) !important;
-            box-shadow: 0 12px 32px rgba(5, 150, 105, 0.45) !important;
+            background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%) !important;
+            box-shadow: 0 12px 32px rgba(180, 83, 9, 0.4) !important;
             transform: translateY(-2px) !important;
         }
 
@@ -337,23 +340,23 @@ def _inject_glassmorphism_css() -> None:
             backdrop-filter: blur(10px) !important;
             border-radius: 12px 12px 0 0 !important;
             font-weight: 600 !important;
-            color: #64748b !important;
+            color: #78350f !important;
             padding: 11px 24px !important;
             border: none !important;
         }
 
         button[aria-selected="true"] {
             background: #ffffff !important;
-            color: #059669 !important;
+            color: #d97706 !important;
             font-weight: 700 !important;
-            box-shadow: 0 -2px 14px rgba(5, 150, 105, 0.12) !important;
+            box-shadow: 0 -2px 14px rgba(217, 119, 6, 0.12) !important;
         }
 
         /* Expanders */
         div[data-testid="stExpander"] {
-            background: rgba(255, 255, 255, 0.8) !important;
+            background: rgba(255, 255, 255, 0.85) !important;
             backdrop-filter: blur(16px) !important;
-            border: 1px solid rgba(226, 232, 240, 0.9) !important;
+            border: 1px solid rgba(226, 214, 198, 0.9) !important;
             border-radius: 18px !important;
             overflow: hidden !important;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03) !important;
@@ -361,9 +364,9 @@ def _inject_glassmorphism_css() -> None:
 
         /* Dataframe Containers */
         div[data-testid="stDataFrame"] {
-            background: rgba(255, 255, 255, 0.85) !important;
+            background: rgba(255, 255, 255, 0.88) !important;
             backdrop-filter: blur(16px) !important;
-            border: 1px solid rgba(226, 232, 240, 0.9) !important;
+            border: 1px solid rgba(226, 214, 198, 0.9) !important;
             border-radius: 18px !important;
             padding: 8px !important;
             box-shadow: 0 6px 24px rgba(0, 0, 0, 0.03) !important;
@@ -371,39 +374,39 @@ def _inject_glassmorphism_css() -> None:
 
         /* Plotly Chart Wrappers */
         div[data-testid="stPlotlyChart"] {
-            background: rgba(255, 255, 255, 0.85) !important;
+            background: rgba(255, 255, 255, 0.88) !important;
             backdrop-filter: blur(16px) !important;
-            border: 1px solid rgba(226, 232, 240, 0.9) !important;
+            border: 1px solid rgba(226, 214, 198, 0.9) !important;
             border-radius: 20px !important;
             padding: 14px !important;
-            box-shadow: 0 8px 28px rgba(15, 23, 42, 0.04) !important;
+            box-shadow: 0 8px 28px rgba(40, 25, 20, 0.04) !important;
         }
 
         /* High Contrast Callout Banner (Upload Supported Formats) */
         .supported-formats-banner {
-            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
-            border: 1px solid #a7f3d0;
-            border-left: 5px solid #059669;
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border: 1px solid #fde68a;
+            border-left: 5px solid #d97706;
             border-radius: 14px;
             padding: 14px 20px;
             margin-bottom: 20px;
-            color: #064e3b;
+            color: #78350f;
             font-size: 0.92rem;
             font-weight: 600;
-            box-shadow: 0 4px 16px rgba(5, 150, 105, 0.06);
+            box-shadow: 0 4px 16px rgba(180, 83, 9, 0.06);
         }
 
         /* Input fields and Select boxes */
         div[data-baseweb="select"] > div, div[data-baseweb="input"] > div {
             background: rgba(255, 255, 255, 0.9) !important;
             backdrop-filter: blur(10px) !important;
-            border: 1px solid #cbd5e1 !important;
+            border: 1px solid #d6c7b2 !important;
             border-radius: 14px !important;
         }
 
         /* Headings */
         h1, h2, h3 {
-            color: #0f172a !important;
+            color: #1c1917 !important;
             font-weight: 800 !important;
             letter-spacing: -0.02em !important;
         }
@@ -436,14 +439,14 @@ def _render_home() -> None:
 
     st.subheader("Pipeline Overview")
     stages = [
-        {"name": "Raw Log", "bg": "linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%)", "border": "#6ee7b7", "color": "#047857"},
-        {"name": "Parser", "bg": "linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)", "border": "#7dd3fc", "color": "#0369a1"},
-        {"name": "Cleaning", "bg": "linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)", "border": "#93c5fd", "color": "#1d4ed8"},
-        {"name": "Statistics", "bg": "linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%)", "border": "#c4b5fd", "color": "#6d28d9"},
+        {"name": "Raw Log", "bg": "linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%)", "border": "#fde68a", "color": "#b45309"},
+        {"name": "Parser", "bg": "linear-gradient(135deg, #fdf6b2 0%, #fef08a 100%)", "border": "#fef08a", "color": "#a16207"},
+        {"name": "Cleaning", "bg": "linear-gradient(135deg, #fef3c7 0%, #fcd34d 100%)", "border": "#fcd34d", "color": "#92400e"},
+        {"name": "Statistics", "bg": "linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%)", "border": "#c4b5fd", "color": "#5b21b6"},
         {"name": "Visualization", "bg": "linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%)", "border": "#f9a8d4", "color": "#be185d"},
-        {"name": "Isolation Forest", "bg": "linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%)", "border": "#fcd34d", "color": "#b45309"},
+        {"name": "Isolation Forest", "bg": "linear-gradient(135deg, #ffedd5 0%, #fdba74 100%)", "border": "#fdba74", "color": "#c2410c"},
         {"name": "Anomaly Detection", "bg": "linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%)", "border": "#fca5a5", "color": "#b91c1c"},
-        {"name": "Report", "bg": "linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%)", "border": "#cbd5e1", "color": "#1e293b"},
+        {"name": "Report", "bg": "linear-gradient(135deg, #f5f5f4 0%, #e7e5e4 100%)", "border": "#d6d3d1", "color": "#292524"},
     ]
     cols = st.columns(len(stages))
     for col, s in zip(cols, stages):
