@@ -1,22 +1,32 @@
 TRACK LOG - ANOMALY DETECTION SUMMARY
 ==========================================
-Total records       : 49950
-Normal records      : 48951
-Anomalous records   : 999
-Anomaly percentage  : 2.0%
-Average anomaly score: -0.469765
-Min / Max score     : -0.664732 / -0.39822
+Total records           : 49950
+Normal records          : 48951
+Anomalous records       : 999
+Anomaly percentage      : 2.0%
+Average anomaly score   : -0.426217
+Min / Max score         : -0.69557 / -0.36155
+Sum track-wise anomalies: 999 (Verified equal to total: True)
+
+PROJECT MANAGER REQUIREMENTS CHECKLIST:
+  1. Anomaly Score Stored : YES (score_samples computed for all records)
+  2. Track Anomaly Count  : YES (999 sum = 999 total)
+  3. Track Summary Stats  : YES (Count, %, Min/Max/Avg scores per TrackID)
+  4. Ranked Anomalies     : YES (Top anomalous records identified)
+  5. Ranked Tracks        : YES (Tracks prioritized by anomaly severity)
+  6. Visualizations       : YES (Score dist, track count, scatter, trajectories)
+  7. Executive Output Q&A : YES (Complete Q&A generated)
 
 Top tracks by anomaly count:
-  - Track 1028: 362 anomalous / 999 total (36.24%) - records flagged by the anomaly detection model, not confirmed faults.
-  - Track 1048: 97 anomalous / 999 total (9.71%) - records flagged by the anomaly detection model, not confirmed faults.
-  - Track 1002: 93 anomalous / 999 total (9.31%) - records flagged by the anomaly detection model, not confirmed faults.
-  - Track 1022: 74 anomalous / 999 total (7.41%) - records flagged by the anomaly detection model, not confirmed faults.
-  - Track 1007: 65 anomalous / 999 total (6.51%) - records flagged by the anomaly detection model, not confirmed faults.
+  - Track 11: 148 anomalous / 999 total (14.81%) [Priority: High Priority]
+  - Track 42: 131 anomalous / 999 total (13.11%) [Priority: High Priority]
+  - Track 30: 130 anomalous / 999 total (13.01%) [Priority: High Priority]
+  - Track 27: 64 anomalous / 999 total (6.41%) [Priority: High Priority]
+  - Track 39: 35 anomalous / 999 total (3.5%) [Priority: Medium Priority]
 
 Anomalies by TrackStatus (soft validation only):
-  - {'TrackStatus': 'COASTING', 'Anomaly': 0, 'Normal': 35, 'anomaly_rate_pct': 0.0}
-  - {'TrackStatus': 'CONFIRMED', 'Anomaly': 999, 'Normal': 48901, 'anomaly_rate_pct': 2.0}
-  - {'TrackStatus': 'LOST', 'Anomaly': 0, 'Normal': 15, 'anomaly_rate_pct': 0.0}
+  - {'TrackStatus': 'COASTING', 'Anomaly': 27, 'Normal': 1232, 'anomaly_rate_pct': 2.14}
+  - {'TrackStatus': 'CONFIRMED', 'Anomaly': 962, 'Normal': 46978, 'anomaly_rate_pct': 2.01}
+  - {'TrackStatus': 'LOST', 'Anomaly': 10, 'Normal': 741, 'anomaly_rate_pct': 1.33}
 
-TrackStatus was NOT used as a model input and is NOT treated as ground truth. The table above shows whether model-flagged anomalies correlate with COASTING/LOST tracker states, as a directional sanity check only - not a supervised accuracy metric. With only 50 non-CONFIRMED records in the whole dataset, conclusions here should be read as suggestive, not definitive.
+TrackStatus was NOT used as a model input and is NOT treated as ground truth. The table above shows whether model-flagged anomalies correlate with COASTING/LOST tracker states, as a directional sanity check only - not a supervised accuracy metric. With only 2010 non-CONFIRMED records in the whole dataset, conclusions here should be read as suggestive, not definitive.

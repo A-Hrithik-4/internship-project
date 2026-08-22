@@ -768,8 +768,14 @@ class ReportGenerator:
     # Top-level build
     # ------------------------------------------------------------------
 
-    def generate(self, output_path: str) -> Tuple[Path, List[str]]:
-        """Build the full PDF report and save it to output_path.
+    def generate(self, output_path: str, selected_sections: Optional[List[str]] = None) -> Tuple[Path, List[str]]:
+        """Build the PDF report containing selected or all sections and save it to output_path.
+
+        Args:
+            output_path: Path where the PDF file will be created.
+            selected_sections: List of section keys to include. If None or empty, includes all sections.
+                Keys: 'executive', 'cleaning', 'statistics', 'visualizations',
+                      'ml_results', 'anomaly_breakdown', 'ml_visualizations', 'conclusions'
 
         Returns:
             (path_to_generated_pdf, list_of_warnings_for_missing_sections)
@@ -777,6 +783,13 @@ class ReportGenerator:
         self.warnings = []
         output_path = Path(output_path)
         output_path.parent.mkdir(parents=True, exist_ok=True)
+
+        # Normalize selection
+        if not selected_sections:
+            selected_sections = [
+                "executive", "cleaning", "statistics", "visualizations",
+                "ml_results", "anomaly_breakdown", "ml_visualizations", "conclusions"
+            ]
 
         df = self.loader.cleaned_dataset()
         cleaning = self.loader.cleaning_summary()
@@ -797,32 +810,48 @@ class ReportGenerator:
 
         story: List = []
         story += self._title_page()
-        story += self._executive_summary(df, ml_summary)
-        story += self._dataset_overview(df)
-        story += self._cleaning_summary_section(cleaning)
-        story += self._statistics_section(overall)
-        story += self._trackwise_section(trackwise)
-        story += self._status_wise_section(status_stats, df)
-        story += self._correlation_section(corr)
-        story.append(PageBreak())
-        story += self._visualization_section()
-        story.append(PageBreak())
-        story += self._ml_intro_section(model_config)
-        story += self._ml_feature_summary_section(model_config)
-        story += self._anomaly_results_section(ml_summary)
-        story += self._anomaly_by_track_section(by_track)
-        story += self._anomaly_by_status_section(by_status)
-        story.append(PageBreak())
-        story += self._anomaly_visualizations_section()
-        story += self._anomaly_interpretation_section()
-        story += self._soft_validation_section(ml_summary)
-        story += self._model_configuration_section(model_config)
-        story.append(PageBreak())
-        story += self._key_findings_section(df, overall, ml_summary)
-        story += self._limitations_section()
-        story += self._conclusion_section()
 
-        logger.info(f"Building PDF report at '{output_path}'...")
+        if "executive" in selected_sections:
+            story += self._executive_summary(df, ml_summary)
+            story += self._dataset_overview(df)
+
+        if "cleaning" in selected_sections:
+            story += self._cleaning_summary_section(cleaning)
+
+        if "statistics" in selected_sections:
+            story += self._statistics_section(overall)
+            story += self._trackwise_section(trackwise)
+            story += self._status_wise_section(status_stats, df)
+            story += self._correlation_section(corr)
+
+        if "visualizations" in selected_sections:
+            story.append(PageBreak())
+            story += self._visualization_section()
+
+        if "ml_results" in selected_sections:
+            story.append(PageBreak())
+            story += self._ml_intro_section(model_config)
+            story += self._ml_feature_summary_section(model_config)
+            story += self._anomaly_results_section(ml_summary)
+
+        if "anomaly_breakdown" in selected_sections:
+            story += self._anomaly_by_track_section(by_track)
+            story += self._anomaly_by_status_section(by_status)
+
+        if "ml_visualizations" in selected_sections:
+            story.append(PageBreak())
+            story += self._anomaly_visualizations_section()
+            story += self._anomaly_interpretation_section()
+            story += self._soft_validation_section(ml_summary)
+            story += self._model_configuration_section(model_config)
+
+        if "conclusions" in selected_sections:
+            story.append(PageBreak())
+            story += self._key_findings_section(df, overall, ml_summary)
+            story += self._limitations_section()
+            story += self._conclusion_section()
+
+        logger.info(f"Building PDF report at '{output_path}' with sections: {selected_sections}...")
         doc.build(story, onFirstPage=_footer, onLaterPages=_footer)
         logger.info(f"PDF report generated: '{output_path}' ({len(self.warnings)} section(s) skipped).")
 

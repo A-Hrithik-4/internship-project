@@ -21,8 +21,8 @@
     "UpdateRateIrregularity",
     "PositionChange"
   ],
-  "training_dataset": "TrackLogAnalyzer/data/processed/track_log_cleaned.csv",
+  "training_dataset": "data/processed/track_log_cleaned.csv",
   "n_training_records": 49950,
   "n_dropped_records_before_training": 50,
-  "executed_at": "2026-08-17T23:03:25"
+  "executed_at": "2026-08-22T20:21:58"
 }

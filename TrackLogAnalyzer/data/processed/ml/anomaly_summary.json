@@ -3,66 +3,152 @@
   "normal_records": 48951,
   "anomalous_records": 999,
   "anomaly_percentage": 2.0,
-  "average_anomaly_score": -0.469765,
-  "min_anomaly_score": -0.664732,
-  "max_anomaly_score": -0.39822,
+  "average_anomaly_score": -0.426217,
+  "min_anomaly_score": -0.69557,
+  "max_anomaly_score": -0.36155,
   "score_interpretation": "anomaly_score comes from IsolationForest.score_samples(): HIGHER = more normal, MORE NEGATIVE = more anomalous.",
+  "sum_track_anomalies": 999,
+  "track_sum_verified": true,
   "top_5_tracks_by_anomaly_count": [
     {
-      "TrackID": 1028,
+      "TrackID": 11,
       "total_records": 999,
-      "anomalous_records": 362,
-      "avg_anomaly_score": -0.5278645668955995,
-      "anomaly_rate_pct": 36.24
+      "anomalous_records": 148,
+      "avg_anomaly_score": -0.469304,
+      "min_anomaly_score": -0.667851,
+      "max_anomaly_score": -0.42289,
+      "anomaly_rate_pct": 14.81,
+      "priority_level": "High Priority"
     },
     {
-      "TrackID": 1048,
+      "TrackID": 42,
       "total_records": 999,
-      "anomalous_records": 97,
-      "avg_anomaly_score": -0.4801741157587621,
-      "anomaly_rate_pct": 9.71
+      "anomalous_records": 131,
+      "avg_anomaly_score": -0.465993,
+      "min_anomaly_score": -0.673198,
+      "max_anomaly_score": -0.400633,
+      "anomaly_rate_pct": 13.11,
+      "priority_level": "High Priority"
     },
     {
-      "TrackID": 1002,
+      "TrackID": 30,
       "total_records": 999,
-      "anomalous_records": 93,
-      "avg_anomaly_score": -0.506223775895363,
-      "anomaly_rate_pct": 9.31
+      "anomalous_records": 130,
+      "avg_anomaly_score": -0.456917,
+      "min_anomaly_score": -0.631614,
+      "max_anomaly_score": -0.403838,
+      "anomaly_rate_pct": 13.01,
+      "priority_level": "High Priority"
     },
     {
-      "TrackID": 1022,
+      "TrackID": 27,
       "total_records": 999,
-      "anomalous_records": 74,
-      "avg_anomaly_score": -0.5132366049601935,
-      "anomaly_rate_pct": 7.41
+      "anomalous_records": 64,
+      "avg_anomaly_score": -0.452084,
+      "min_anomaly_score": -0.688996,
+      "max_anomaly_score": -0.387415,
+      "anomaly_rate_pct": 6.41,
+      "priority_level": "High Priority"
     },
     {
-      "TrackID": 1007,
+      "TrackID": 39,
       "total_records": 999,
-      "anomalous_records": 65,
-      "avg_anomaly_score": -0.4810215060682486,
-      "anomaly_rate_pct": 6.51
+      "anomalous_records": 35,
+      "avg_anomaly_score": -0.449509,
+      "min_anomaly_score": -0.672084,
+      "max_anomaly_score": -0.405212,
+      "anomaly_rate_pct": 3.5,
+      "priority_level": "Medium Priority"
+    }
+  ],
+  "top_10_most_anomalous_records": [
+    {
+      "Timestamp": "2026-08-01 06:27:39.090000",
+      "TrackID": 38,
+      "TrackStatus": "COASTING",
+      "anomaly_score": -0.695570432768427
+    },
+    {
+      "Timestamp": "2026-08-01 06:41:32.527000",
+      "TrackID": 27,
+      "TrackStatus": "CONFIRMED",
+      "anomaly_score": -0.6889957639705151
+    },
+    {
+      "Timestamp": "2026-08-01 06:42:39.588000",
+      "TrackID": 27,
+      "TrackStatus": "CONFIRMED",
+      "anomaly_score": -0.6861953310764863
+    },
+    {
+      "Timestamp": "2026-08-01 06:59:12.405000",
+      "TrackID": 35,
+      "TrackStatus": "CONFIRMED",
+      "anomaly_score": -0.6826697045576751
+    },
+    {
+      "Timestamp": "2026-08-01 06:45:53.578000",
+      "TrackID": 20,
+      "TrackStatus": "CONFIRMED",
+      "anomaly_score": -0.677921735490336
+    },
+    {
+      "Timestamp": "2026-08-01 06:42:40.575000",
+      "TrackID": 27,
+      "TrackStatus": "CONFIRMED",
+      "anomaly_score": -0.6737260112955192
+    },
+    {
+      "Timestamp": "2026-08-01 07:49:10.097000",
+      "TrackID": 42,
+      "TrackStatus": "CONFIRMED",
+      "anomaly_score": -0.6731981562746112
+    },
+    {
+      "Timestamp": "2026-08-01 07:03:01.898000",
+      "TrackID": 4,
+      "TrackStatus": "CONFIRMED",
+      "anomaly_score": -0.6722661932391902
+    },
+    {
+      "Timestamp": "2026-08-01 06:19:46.551000",
+      "TrackID": 39,
+      "TrackStatus": "CONFIRMED",
+      "anomaly_score": -0.6720841267859079
+    },
+    {
+      "Timestamp": "2026-08-01 07:04:29.186000",
+      "TrackID": 4,
+      "TrackStatus": "CONFIRMED",
+      "anomaly_score": -0.671731565912412
     }
   ],
   "anomalies_by_trackstatus": [
     {
       "TrackStatus": "COASTING",
-      "Anomaly": 0,
-      "Normal": 35,
-      "anomaly_rate_pct": 0.0
+      "Anomaly": 27,
+      "Normal": 1232,
+      "anomaly_rate_pct": 2.14
     },
     {
       "TrackStatus": "CONFIRMED",
-      "Anomaly": 999,
-      "Normal": 48901,
-      "anomaly_rate_pct": 2.0
+      "Anomaly": 962,
+      "Normal": 46978,
+      "anomaly_rate_pct": 2.01
     },
     {
       "TrackStatus": "LOST",
-      "Anomaly": 0,
-      "Normal": 15,
-      "anomaly_rate_pct": 0.0
+      "Anomaly": 10,
+      "Normal": 741,
+      "anomaly_rate_pct": 1.33
     }
   ],
-  "soft_validation_note": "TrackStatus was NOT used as a model input and is NOT treated as ground truth. The table above shows whether model-flagged anomalies correlate with COASTING/LOST tracker states, as a directional sanity check only - not a supervised accuracy metric. With only 50 non-CONFIRMED records in the whole dataset, conclusions here should be read as suggestive, not definitive."
+  "executive_summary_qa": {
+    "overall_anomalies_count": 999,
+    "overall_anomaly_percentage": "2.0%",
+    "tracks_with_anomalies_count": 50,
+    "sum_track_anomalies_verified": "999 (Equals Total: True)",
+    "most_anomalous_track": "Track 11 with 148 anomalies (14.81%)"
+  },
+  "soft_validation_note": "TrackStatus was NOT used as a model input and is NOT treated as ground truth. The table above shows whether model-flagged anomalies correlate with COASTING/LOST tracker states, as a directional sanity check only - not a supervised accuracy metric. With only 2010 non-CONFIRMED records in the whole dataset, conclusions here should be read as suggestive, not definitive."
 }
