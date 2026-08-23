@@ -1,0 +1,18 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.pyc
+*$py.class
+
+# OS generated files
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Temporary uploads (keep directory with .gitkeep)
+data/raw/uploads/*
+!data/raw/uploads/.gitkeep
+
+# Temporary logs & locks
+*.log
+*.tmp
+data/raw/uploads/

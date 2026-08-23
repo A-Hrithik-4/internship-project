@@ -14,11 +14,14 @@ REPORT_OUTPUT_PATH = Path("data/processed/reports/track_analysis_report.pdf")
 
 SECTION_MAP = {
     "Executive Summary & Overview": "executive",
+    "System & Codebase Architecture": "architecture",
     "Data Cleaning Summary": "cleaning",
     "Statistical & Correlation Analysis": "statistics",
     "Sensor Visualization Gallery": "visualizations",
     "ML Anomaly Detection & Scores": "ml_results",
     "Track-wise & Status Anomaly Breakdown": "anomaly_breakdown",
+    "Ranked Top Anomalous Records": "top_records",
+    "Contamination Factor Sensitivity Analysis": "contamination_sensitivity",
     "ML Visualizations & Feature Deviations": "ml_visualizations",
     "Key Findings, PM Q&A & Conclusions": "conclusions",
 }

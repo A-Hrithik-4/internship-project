@@ -1,0 +1,5 @@
+Contamination,Contamination_Float,Total_Records,Normal_Records,Anomalous_Records,Anomaly_Pct,Avg_Score,Min_Score,Max_Score,Sum_Track_Anomalies,Sum_Verified,Top_5_High_Risk_Tracks,Spearman_Rank_Correlation
+1.0%,0.01,49950,49450,500,1.00%,-0.426217,-0.69557,-0.36155,500,YES,"Track 11 (56), Track 42 (55), Track 30 (52), Track 27 (26), Track 38 (19)",0.9376
+2.0%,0.02,49950,48951,999,2.00%,-0.426217,-0.69557,-0.36155,999,YES,"Track 11 (148), Track 42 (131), Track 30 (130), Track 27 (64), Track 39 (35)",1.0
+3.0%,0.03,49950,48451,1499,3.00%,-0.426217,-0.69557,-0.36155,1499,YES,"Track 11 (195), Track 42 (194), Track 30 (174), Track 27 (129), Track 39 (66)",0.9703
+5.0%,0.05,49950,47452,2498,5.00%,-0.426217,-0.69557,-0.36155,2498,YES,"Track 42 (274), Track 27 (271), Track 11 (257), Track 30 (210), Track 39 (150)",0.9193
